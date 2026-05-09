@@ -75,13 +75,15 @@ def main():
     bg_ds = SeqDataset(bg, feature_cols, seq_len)
     bg_batch = torch.stack([bg_ds[i] for i in range(len(bg_ds))], dim=0).to(device)
 
-    explainer = shap.DeepExplainer(model, bg_batch)
+    # SHAP GradientExplainer is more robust for complex PyTorch architectures like LSTMs/MaxPools
+    explainer = shap.GradientExplainer(model, bg_batch)
 
     # Evaluate on a held-out subset of train
-    X = train_df.sample(n=min(100, len(train_df)), random_state=cfg["seed"]) 
+    X = train_df.sample(n=min(50, len(train_df)), random_state=cfg["seed"]) 
     X_ds = SeqDataset(X, feature_cols, seq_len)
 
     shap_sums = np.zeros(len(feature_cols), dtype=np.float64)
+    print("Starting SHAP explanation using GradientExplainer...")
     count = 0
 
     for i in range(0, len(X_ds), args.batch):
@@ -89,9 +91,9 @@ def main():
         sv = explainer.shap_values(batch)
         if isinstance(sv, torch.Tensor):
             sv = sv.detach().cpu().numpy()
-        elif isinstance(sv, list) and isinstance(sv[0], torch.Tensor):
+        if isinstance(sv, list) and isinstance(sv[0], torch.Tensor):
             sv = sv[0].detach().cpu().numpy()
-        shap_sums += np.abs(sv).mean(axis=1).sum(axis=0)
+        shap_sums += np.abs(sv).mean(axis=1).sum(axis=0).reshape(-1)
         count += sv.shape[0]
 
     mean_abs = shap_sums / max(count, 1)

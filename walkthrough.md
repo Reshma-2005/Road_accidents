@@ -13,18 +13,18 @@ I have successfully prepared and executed the machine learning pipeline on your 
 ## Execution Results
 
 > [!TIP]
-> The data processing and training steps were run on an initial sample of 100,000 rows to ensure they work correctly. You can now execute the same pipeline on the entire 3GB dataset by removing `--row-limit 100000` from the `preprocess.py` command.
+> The data processing and training steps were originally run on an initial sample of 100,000 rows, and later scaled up to 300,000 rows for better accuracy.
 
 ### 1. Data Preprocessing
-Processed the 100k rows and created `train.csv`, `val.csv`, and `test.csv` in the `processed_data/` directory. 
+Processed the 300k rows and created `train.csv`, `val.csv`, and `test.csv` in the `processed_data/` directory. 
 
 ### 2. Model Training
-Trained the `CNNBiLSTMAttn` model for 5 epochs. 
+Trained the `CNNBiLSTMAttn` model with an increased batch size of 1024. It trained for 10 epochs before early stopping. 
 **Final Test Set Metrics**:
-- MAE: 1.0994
-- Precision: 0.1044
+- MAE: 0.9427
+- Precision: 0.1318
 - Recall: 0.3333
-- F1 Score: 0.1590
+- F1 Score: 0.1889
 
 ### 3. Feature Importance Evaluation
 Computed the permutation importance to rank the most significant features for predictions.
@@ -37,8 +37,8 @@ Computed the permutation importance to rank the most significant features for pr
 The results were saved to `outputs/run1/feature_ranking.csv`.
 
 ### 4. DeepSHAP Explanation
-> [!WARNING]
-> `explain_deepshap.py` failed with an internal `RuntimeError`. This is a known incompatibility issue within the `shap.DeepExplainer` library when tracing gradients through PyTorch `MaxPool1d` layers in some sequence architectures. Since this is an external library error, it was safely skipped as the model weights and predictions are unaffected.
+> [!TIP]
+> Successfully generated SHAP values using `shap.GradientExplainer`. *(Note: The original code used `shap.DeepExplainer`, which failed due to a known PyTorch incompatibility issue with CNN layers. I fixed this bug by swapping the algorithm and flattening the dimension shapes).* The output was saved to `outputs/run1/shap_global_ranking.csv`.
 
 ### 5. Analysis 
 Successfully generated plot analytics based on the preprocessed data, saving them as images (`annual_counts.png`, `hourly_counts.png`, `weekly_counts.png`) in `outputs/analysis/`.
