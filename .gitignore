@@ -1,0 +1,4 @@
+__pycache__/
+outputs/
+processed_data/
+US_Accidents_March23.csv

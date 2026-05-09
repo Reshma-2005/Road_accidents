@@ -1,0 +1,52 @@
+dataset: "US"
+raw_dir: "."
+processed_dir: "processed_data"
+missing_threshold: 0.5
+segment_id_col: "Road_Segment_Id"
+near_zero_var_threshold: 0.01
+selected_features: []
+period:
+  unit: "week"
+split:
+  ratios:
+    train: 0.7
+    val: 0.15
+    test: 0.15
+seed: 42
+datetime_columns:
+  accident_date: "Start_Time"
+  accident_time: null
+data:
+  processed_dir: "processed_data"
+  sequence_length: 5
+  batch_size: 1024
+  num_workers: 0
+balance:
+  smote: null
+  undersample: null
+cv:
+  folds: 0
+train:
+  use_cv: False
+  lr: 0.001
+  weight_decay: 0.0001
+  sample_weighting:
+    1: 1.0
+    2: 2.0
+    3: 3.0
+  early_stopping_patience: 5
+  epochs: 10
+  grad_clip: 1.0
+model:
+  cnn_channels: [16, 32]
+  kernel_sizes: [3, 3]
+  pool_size: 2
+  fc_dim: 64
+  attn_spatial_dim: 32
+  attn_temporal_dim: 32
+  lstm_hidden: 64
+  lstm_layers: 1
+  dropout: 0.2
+output:
+  dir: "outputs"
+  checkpoint: "model.pt"

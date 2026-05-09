@@ -1,0 +1,24 @@
+# Core Data Processing & ML
+numpy
+pandas
+scikit-learn
+imbalanced-learn
+joblib
+
+# Deep Learning
+torch
+
+# Model Explainability
+shap
+
+# Visualization
+matplotlib
+seaborn
+
+# Utilities
+PyYAML
+tqdm
+
+# Optional/Unused (Web & API services)
+requests
+SQLAlchemy
